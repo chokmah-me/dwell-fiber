@@ -1,27 +1,32 @@
 # AGENTS.md — dwell-fiber
 
-## What this is
-Formally-verified ransomware defense: eBPF dwell-time tracking with ADMM economic enforcement (throttle/kill), plus rate-based WIP detection for fast intermittent encryption. Coq proofs: 76/76, zero admitted.
+Formally-verified ransomware defense: eBPF dwell-time tracking, ADMM economic enforcement (throttle/kill), plus Coq proofs. Three layers: kernel (eBPF), userspace (Go), proofs (Coq).
 
-Full agent guidance for this repo lives in `CLAUDE.md`; this file is the cross-tool summary. Read `CLAUDE.md` before substantive work.
+## Commands
 
-## Layout (top level)
-- `BENCHMARKS.md`
-- `CHANGELOG.md`
-- `CITATION.bibtex`
-- `CITATION.cff`
-- `CLAUDE.md`
-- `CONTRIBUTING.md`
-- `COQ_INSTALLATION.md`
-- `LICENSE`
-- `Makefile`
-- `README.md`
+```bash
+make            # bpf + coq + daemon (daemon needs the BPF object first)
+make bpf
+make test       # Go unit tests; no BPF/root
+make verify     # Coq + coqchk
+make run        # needs root; observation mode unless --enable-enforcement
+```
+
+Platform: Ubuntu 25.10+, kernel 5.8+, Go 1.24, clang-20. Before first BPF build:
+
+```bash
+sudo ln -sf /usr/include/x86_64-linux-gnu/asm /usr/include/asm
+```
 
 ## Work rules
-- Measurement runs require a BPF-capable host; simulation-mode numbers are not measurements and must never be reported as such.
-- Go daemon + eBPF (clang) + Coq/Lean proofs; keep the three layers' claims separate.
 
-## Canonical docs
-- `README.md` — purpose, usage, and status.
-- `CITATION.cff` — how to cite the associated paper/record.
-- `LICENSE` — terms of use.
+- Measurement runs require a BPF-capable host. Simulation-mode numbers are not measurements; never report them as such.
+- Keep Go / eBPF / Coq claims separate.
+- BPF object must exist before `make daemon` (not embedded).
+- Enforcement is off by default. Alpha in proofs: `0 < α < 2`.
+
+## Pointers
+
+- `README.md` — purpose and status
+- `CLAUDE.md` — architecture, Ubuntu gotcha, test notes
+- `Makefile` — live target list
